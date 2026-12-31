@@ -39,13 +39,10 @@ jobs:
           bash tests/publish/check-credentials.sh
           node --test tests/publish/*.test.mjs
       - name: Build candidate and run preparation tests
-        uses: docker/build-push-action@eb6512707bea5740b2608f2a43ece7bc543cb75b # v7.0.0
+        id: candidate
+        uses: treyturner/gha/actions/container-load@2aa5e1b499c23c066be505d4cd834d21d51a6a56
         with:
-          context: .
-          platforms: linux/amd64
-          provenance: false
-          load: true
-          push: false
+          no-cache-filters: runtime
           tags: codedoodles-assets:candidate-${{ github.sha }}
           build-args: |
             VCS_REF=${{ github.sha }}
@@ -74,6 +71,7 @@ jobs:
           (github.event_name == 'workflow_dispatch' && inputs.publish)
         uses: ./.github/actions/publish
         with:
+          imageid: ${{ steps.candidate.outputs.imageid }}
           candidate-ref: codedoodles-assets:candidate-${{ github.sha }}
           refs: |
             ghcr.io/${{ github.repository_owner }}/codedoodles-assets:candidate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
