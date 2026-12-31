@@ -2,6 +2,9 @@ name: Push
 description: Tag and push a Docker image to one or more registries
 
 inputs:
+  imageid:
+    description: Local image ID recorded before validation
+    required: true
   candidate-ref:
     description: "Fully-qualified candidate image ref to tag and push"
     required: true
@@ -57,18 +60,9 @@ runs:
         username: ${{ inputs.dockerhub-username }}
         password: ${{ inputs.dockerhub-password }}
 
-    - name: Tag and push
-      shell: bash -euo pipefail {0}
-      env:
-        CANDIDATE_REF: ${{ inputs.candidate-ref }}
-        REFS_RAW: ${{ inputs.refs }}
-      run: |
-        echo "Tagging and pushing images..."
-        while IFS= read -r ref; do
-          if [[ -n "$ref" ]]; then
-            echo "Tagging ${CANDIDATE_REF} -> ${ref}"
-            docker tag "${CANDIDATE_REF}" "${ref}"
-            echo "Pushing ${ref}"
-            docker push "${ref}"
-          fi
-        done <<< "${REFS_RAW}"
+    - name: Publish the validated candidate
+      uses: treyturner/gha/actions/container-push@2aa5e1b499c23c066be505d4cd834d21d51a6a56
+      with:
+        imageid: ${{ inputs.imageid }}
+        candidate-ref: ${{ inputs.candidate-ref }}
+        refs: ${{ inputs.refs }}
