@@ -42,6 +42,7 @@ jobs:
         id: candidate
         uses: treyturner/gha/actions/container-load@2aa5e1b499c23c066be505d4cd834d21d51a6a56
         with:
+          no-cache-filters: runtime
           tags: codedoodles-assets:candidate-${{ github.sha }}
           build-args: |
             VCS_REF=${{ github.sha }}
